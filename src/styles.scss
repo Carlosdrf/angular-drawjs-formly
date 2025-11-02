@@ -1,1 +1,16 @@
 /* You can add global styles to this file, and also import other style files */
+@import '../node_modules/@angular/material/prebuilt-themes/deeppurple-amber.css';
+
+.drawflow .drawflow-node .input {
+  left: 60px !important;
+  top: -25px !important;
+}
+
+.drawflow .drawflow-node .output {
+  right: 70px;
+  top: 30px;
+}
+
+.move {
+  cursor: move !important;
+}

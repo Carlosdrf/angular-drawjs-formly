@@ -1,0 +1,47 @@
+<div class="d-flex h-100">
+  <div class="col-4 col-md-3 col-lg-2 position-relative">
+    <div class="container elements_header p-2">
+      <h1>Elements</h1>
+    </div>
+    <div class="border-bottom border-dark"></div>
+    <div class="element_list p-2">
+      @for( item of elements; track $index){
+      <div
+        class="p-3 border rounded mb-2 shadow-sm move"
+        draggable="true"
+        (dragstart)="drag($event)"
+        [attr.data-name]="item.name"
+        [attr.data-description]="item.description"
+        [attr.data-inputValue]="item.inputValue"
+      >
+        <p class="m-0">
+          {{ item.name | capitalize }}
+        </p>
+      </div>
+      }
+    </div>
+    <div class="position-absolute bottom-0 w-100 text-center p-2 mb-2">
+      <button mat-raised-button color="primary" (click)="sendFlowForms()">Submit flow</button>
+    </div>
+  </div>
+
+  <div class="separator p-0 bg-secondary"></div>
+  <div class="p-2 col">
+    <app-draw-js
+      (selectedNode)="selectNode($event)"
+      (exportDrawflow)="handleDrawflow($event)"
+      (eventNode)="handleNodeEvent($event)"
+    ></app-draw-js>
+  </div>
+</div>
+<div class="position-fixed p-4 bg-white rounded top-0 end-0 col-4 border">
+  <h1 class="text-center mb-3">Formly Form</h1>
+  <form [formGroup]="form">
+    <formly-form
+      [form]="form"
+      [model]="model"
+      [fields]="fields"
+      (modelChange)="handleFormlyChange($event)"
+    ></formly-form>
+  </form>
+</div>
