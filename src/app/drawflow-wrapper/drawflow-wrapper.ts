@@ -1,19 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { DrawJs } from '../draw-js/draw-js';
-import { FormlyRenderModule } from '../app.module';
-import { FormlyFieldConfig, FormlyForm } from '@ngx-formly/core';
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-  ɵInternalFormsSharedModule,
-} from '@angular/forms';
-import { DrawflowExport } from 'drawflow';
+import { FormlyFieldConfig, FormlyForm, FormlyFormOptions } from '@ngx-formly/core';
+import { ReactiveFormsModule, UntypedFormGroup } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Capitalize } from '../shared/directives/capitalize/capitalize';
 import { MatButtonModule } from '@angular/material/button';
+import { debounceTime, takeUntil } from 'rxjs';
 
 interface Element {
   name: string;
@@ -39,34 +31,20 @@ export interface NodeData {
 
 @Component({
   selector: 'app-drawflow-wrapper',
-  imports: [
-    CommonModule,
-    DrawJs,
-    FormlyRenderModule,
-    FormlyForm,
-    ɵInternalFormsSharedModule,
-    FormsModule,
-    ReactiveFormsModule,
-    Capitalize,
-    MatButtonModule,
-  ],
+  imports: [CommonModule, DrawJs, FormlyForm, ReactiveFormsModule, Capitalize, MatButtonModule],
   templateUrl: './drawflow-wrapper.html',
+  standalone: true,
   styleUrl: './drawflow-wrapper.scss',
 })
 export class DrawflowWrapper {
-  form = new FormGroup({});
+  form = new UntypedFormGroup({});
   model = {};
+  options: FormlyFormOptions = {};
   selectedNodeId: string = '';
 
   drawflow: any;
 
-  fields: FormlyFieldConfig[] = [
-    {
-      key: 'input',
-      type: 'input',
-      template: '<p class="text-center">no form set</p>',
-    },
-  ];
+  fields: FormlyFieldConfig[] = [];
 
   elements: Element[] = [
     {
@@ -78,20 +56,26 @@ export class DrawflowWrapper {
       },
       fields: [
         {
-          key: 'input',
+          key: 'name',
           type: 'input',
+          modelOptions: {
+            updateOn: 'blur',
+            // debounce: {
+            //   default: 2000
+            // }
+          },
           props: {
-            label: 'Input',
-            placeholder: 'Input placeholder',
+            label: 'Name',
+            placeholder: 'name placeholder',
             required: true,
           },
         },
         {
-          key: 'textarea',
+          key: 'description',
           type: 'textarea',
           props: {
-            label: 'Textarea',
-            placeholder: 'Textarea placeholder',
+            label: 'Description',
+            placeholder: 'description placeholder',
             required: true,
           },
         },
@@ -103,11 +87,11 @@ export class DrawflowWrapper {
       inputValue: 'other',
       fields: [
         {
-          key: 'input',
+          key: 'name',
           type: 'input',
           props: {
-            label: 'Input',
-            placeholder: 'Input placeholder',
+            label: 'Name',
+            placeholder: 'name placeholder',
             required: true,
           },
         },
@@ -115,31 +99,31 @@ export class DrawflowWrapper {
           key: 'checkbox',
           type: 'checkbox',
           props: {
-            label: 'Checkbox',
+            label: 'active',
           },
         },
       ],
     },
     {
       name: 'whatsapp',
-      description: 'jlahfjklasdjkfa',
+      description: 'whatsapp asset',
       inputValue: 'value',
       fields: [
         {
-          key: 'input',
+          key: 'name',
           type: 'input',
           props: {
-            label: 'Input',
-            placeholder: 'Input placeholder',
+            label: 'Name',
+            placeholder: 'name placeholder',
             required: true,
           },
         },
         {
-          key: 'select',
+          key: 'number',
           type: 'select',
           props: {
-            label: 'Select',
-            placeholder: 'Select placeholder',
+            label: 'Number',
+            placeholder: 'Select a number',
             required: true,
             options: [
               { label: 'Option 1', value: '1' },
@@ -190,6 +174,7 @@ export class DrawflowWrapper {
   }
 
   handleNodeEvent(event: ObjType) {
+    this.form = new UntypedFormGroup({});
     this.elements.forEach((element) => {
       if (element.name === event.name) {
         this.selectedNodeId = event.uuid;
@@ -215,6 +200,15 @@ export class DrawflowWrapper {
     });
   }
 
+  handleFormlyChange(event: Record<string, string>) {
+    console.log(event);
+    Object.values(this.drawflow.drawflow.Home.data).map((e: any) => {
+      if (e.data.uuid === event['nodeId']) {
+        e['populateData'] = event;
+      }
+    });
+  }
+
   sendFlowForms() {
     const formsData: { name: string | undefined; value: any }[] = [];
     Object.values(this.drawflow.drawflow.Home.data as NodeData[]).map((e: NodeData) => {
@@ -224,14 +218,6 @@ export class DrawflowWrapper {
       });
     });
     alert(JSON.stringify(formsData, null, 2));
-  }
-
-  handleFormlyChange(event: any) {
-    Object.values(this.drawflow.drawflow.Home.data).map((e: any) => {
-      if (e.data.uuid === event.nodeId) {
-        e['populateData'] = event;
-      }
-    });
   }
 
   handleDrawflow(event: any) {

@@ -36,12 +36,17 @@
 </div>
 <div class="position-fixed p-4 bg-white rounded top-0 end-0 col-4 border">
   <h1 class="text-center mb-3">Formly Form</h1>
+  @if (fields.length) {
   <form [formGroup]="form">
     <formly-form
       [form]="form"
       [model]="model"
+      [options]="options"
       [fields]="fields"
       (modelChange)="handleFormlyChange($event)"
     ></formly-form>
   </form>
+  } @else {
+  <div class="text-center">No form set</div>
+  }
 </div>
