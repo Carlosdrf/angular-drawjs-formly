@@ -1,0 +1,10 @@
+@for (field of field.fieldGroup; track $index; let c = $count) {
+<div class="d-flex">
+  <formly-field class="col" [field]="field"></formly-field>
+  @if (c > 1) {
+  <app-button matIcon="remove" (click)="remove($index)"></app-button>
+  }
+</div>
+} @if (handleVisibility()) {
+<app-button [text]="props['btnText'] ?? 'add'" (click)="add()"></app-button>
+}

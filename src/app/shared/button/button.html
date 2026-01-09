@@ -1,0 +1,10 @@
+@if (matIcon) {
+<button matIconButton>
+  <mat-icon [fontIcon]="matIcon"></mat-icon>
+  {{ text }}
+</button>
+} @else {
+<button matButton="filled" [ngClass]="'btn btn-' + type">
+  {{ text }}
+</button>
+}

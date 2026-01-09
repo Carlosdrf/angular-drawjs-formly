@@ -38,13 +38,20 @@
   <h1 class="text-center mb-3">Formly Form</h1>
   @if (fields.length) {
   <form [formGroup]="form">
-    <formly-form
-      [form]="form"
-      [model]="model"
-      [options]="options"
-      [fields]="fields"
-      (modelChange)="handleFormlyChange($event)"
-    ></formly-form>
+    <mat-accordion>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title>Title in here</mat-panel-title>
+        </mat-expansion-panel-header>
+        <formly-form
+          [form]="form"
+          [model]="model"
+          [options]="options"
+          [fields]="fields"
+          (modelChange)="handleFormlyChange($event)"
+        ></formly-form>
+      </mat-expansion-panel>
+    </mat-accordion>
   </form>
   } @else {
   <div class="text-center">No form set</div>

@@ -1,0 +1,30 @@
+<div class="branch-header">
+  <div class="branch-select mb-2">
+    <mat-form-field appearance="outline" *ngIf="field.fieldGroup?.length">
+      <mat-label>Select branch</mat-label>
+      <mat-select [(value)]="selectedIndex">
+        <mat-option *ngFor="let f of field.fieldGroup; let i = index" [value]="i">
+          {{ getBranchLabel(f, i) }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-stroked-button color="primary" type="button" (click)="add()">+ Add branch</button>
+  </div>
+</div>
+
+<div class="branch-content">
+  <ng-container *ngFor="let f of field.fieldGroup; let i = index">
+    <formly-field *ngIf="i === selectedIndex" [field]="f"></formly-field>
+  </ng-container>
+</div>
+@if (selectedIndex !== 0) {
+<button
+  mat-button
+  color="warn"
+  type="button"
+  (click)="remove(selectedIndex)"
+  [disabled]="(field.fieldGroup?.length ?? 0) === 0"
+>
+  Remove this branch</button
+>}
